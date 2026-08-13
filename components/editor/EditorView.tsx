@@ -9,7 +9,7 @@ export default function EditorView({clients,profiles,email,notify,goSettings}:{c
   const [selectedIds,setSelectedIds]=useState<Set<string>>(new Set());
   const [busy,setBusy]=useState(false);
   const active=items.find(i=>i.id===activeId);
-  const add=(files:File[])=>{const valid=files.filter(f=>f.type==='application/pdf'||f.name.toLowerCase().endsWith('.pdf'));const def=profiles.find(p=>p.isDefault)||profiles[0];const fresh=valid.map(file=>({id:crypto.randomUUID(),file,name:file.name,form:{...emptyForm,...(def?{profileId:def.id,companyName:def.name,website:def.website||'',addr1:def.addr1||'',addr2:[def.city,def.state&&def.zip?`${def.state} ${def.zip}`:def.state||def.zip].filter(Boolean).join(', '),remitEmail:def.remitEmail||''}:{})}}));setItems(x=>[...x,...fresh]);if(!activeId&&fresh[0])setActiveId(fresh[0].id)};
+  const add=(files:File[])=>{const valid=files.filter(f=>f.type==='application/pdf'||f.name.toLowerCase().endsWith('.pdf'));const def=profiles.find(p=>p.isDefault)||profiles[0];const fresh=valid.map(file=>({id:crypto.randomUUID(),file,name:file.name,form:{...emptyForm,...(def?{profileId:def.id,companyName:def.name,website:def.website||'',addr1:def.addr1||'',addr2:[def.city,def.state&&def.zip?`${def.state} ${def.zip}`:def.state||def.zip].filter(Boolean).join(', '),remitEmail:def.remitEmail||'',bankName:def.bankName||'',bankAccountNo:def.bankAccountNo||'',bankRoutingNo:def.bankRoutingNo||''}:{})}}));setItems(x=>[...x,...fresh]);if(!activeId&&fresh[0])setActiveId(fresh[0].id)};
   // When multiple invoices are selected, form changes propagate to all of them
   const update=(patch:Partial<Invoice>)=>{
     if(!active)return;

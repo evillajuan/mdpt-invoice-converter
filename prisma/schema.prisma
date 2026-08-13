@@ -19,6 +19,9 @@ model CompanyProfile {
   city String?
   state String?
   zip String?
+  bankName String?
+  bankAccountNo String?
+  bankRoutingNo String?
   isDefault Boolean @default(false)
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
