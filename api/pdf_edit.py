@@ -7,7 +7,7 @@ from mangum import Mangum
 app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
 
 
-def render_invoice(pdf_bytes, company_name, website, addr1, addr2, client_name, loc_line1, loc_line2, remit_email):
+def render_invoice(pdf_bytes, company_name, website, addr1, addr2, client_name, loc_line1, loc_line2, remit_email, bank_name="", bank_account_no="", bank_routing_no=""):
     doc = fitz.open(stream=pdf_bytes, filetype="pdf")
     if not len(doc):
         raise ValueError("The uploaded PDF has no pages.")
@@ -85,7 +85,12 @@ def render_invoice(pdf_bytes, company_name, website, addr1, addr2, client_name, 
     header_h = 12
     page.draw_rect(fitz.Rect(x0, remit_y0, x1, remit_y0 + header_h), color=None, fill=grey)
     page.insert_text(fitz.Point(x0 + 6, remit_y0 + header_h - 2), "MAKE PAYABLE TO", fontname="Helvetica-Bold", fontsize=11, color=black)
-    all_remit_lines = remit_content + ["Email remittance advice to:", remit_email]
+    bank_lines = [line for line in [
+        bank_name,
+        f"Account No: {bank_account_no}" if bank_account_no else "",
+        f"Routing No: {bank_routing_no}" if bank_routing_no else "",
+    ] if line]
+    all_remit_lines = (bank_lines or remit_content) + ["Email remittance advice to:", remit_email]
     y = remit_y0 + header_h + 13
     for line in all_remit_lines:
         if line:
@@ -143,8 +148,11 @@ async def edit_invoice(
     locLine1: str = Form(""),
     locLine2: str = Form(""),
     remitEmail: str = Form("finance@tessenpayroll.com"),
+    bankName: str = Form(""),
+    bankAccountNo: str = Form(""),
+    bankRoutingNo: str = Form(""),
 ):
-    edited = render_invoice(await pdf.read(), companyName, website, addr1, addr2, clientName, locLine1, locLine2, remitEmail)
+    edited = render_invoice(await pdf.read(), companyName, website, addr1, addr2, clientName, locLine1, locLine2, remitEmail, bankName, bankAccountNo, bankRoutingNo)
     return Response(content=edited, media_type="application/pdf", headers={"Cache-Control": "no-store"})
 
 # Vercel ASGI handler

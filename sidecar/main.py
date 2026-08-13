@@ -8,7 +8,7 @@ app.add_middleware(CORSMiddleware,allow_origins=['*'],allow_methods=['*'],allow_
 @app.get('/health')
 def health(): return {'ok':True}
 @app.post('/edit')
-async def edit_invoice(pdf:UploadFile=File(...),companyName:str=Form('Tessen Payroll USA LLC'),website:str=Form('tessenpayroll.com'),addr1:str=Form('1309 Coffeen Ave'),addr2:str=Form('Sheridan, WY 82801'),clientName:str=Form(''),locLine1:str=Form(''),locLine2:str=Form(''),remitEmail:str=Form('finance@tessenpayroll.com')):
+async def edit_invoice(pdf:UploadFile=File(...),companyName:str=Form('Tessen Payroll USA LLC'),website:str=Form('tessenpayroll.com'),addr1:str=Form('1309 Coffeen Ave'),addr2:str=Form('Sheridan, WY 82801'),clientName:str=Form(''),locLine1:str=Form(''),locLine2:str=Form(''),remitEmail:str=Form('finance@tessenpayroll.com'),bankName:str=Form(''),bankAccountNo:str=Form(''),bankRoutingNo:str=Form('')):
     doc=fitz.open(stream=await pdf.read(),filetype='pdf'); p1=doc[0]; W=.57; grey=(.784,.784,.784); black=(0,0,0); white=(1,1,1); x0,x1=42.52,269.29
     by0,by1=144.57,207.0; remit_y0=207.0
     company_zone=fitz.Rect(42.52,42.52,269.29,141.33); bill_zone=fitz.Rect(x0,by0,x1,by1); remit_zone=fitz.Rect(x0,remit_y0,x1,420.0)
@@ -51,8 +51,9 @@ async def edit_invoice(pdf:UploadFile=File(...),companyName:str=Form('Tessen Pay
     # MAKE PAYABLE TO box — redrawn with compact spacing to always fit email remittance
     hh=12; p1.draw_rect(fitz.Rect(x0,remit_y0,x1,remit_y0+hh),color=None,fill=grey)
     p1.insert_text(fitz.Point(x0+6,remit_y0+hh-2),'MAKE PAYABLE TO',fontname='Helvetica-Bold',fontsize=11,color=black)
+    bank_lines=[line for line in [bankName,f'Account No: {bankAccountNo}' if bankAccountNo else '',f'Routing No: {bankRoutingNo}' if bankRoutingNo else ''] if line]
     y=remit_y0+hh+13
-    for line in remit_content+['Email remittance advice to:',remitEmail]:
+    for line in (bank_lines or remit_content)+['Email remittance advice to:',remitEmail]:
         if line:p1.insert_text(fitz.Point(x0+6,y),line,fontname='Helvetica',fontsize=11,color=black)
         y+=13
     p1.draw_rect(fitz.Rect(x0,remit_y0,x1,y-4),color=black,width=W,fill=None)
